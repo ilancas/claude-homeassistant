@@ -1537,7 +1537,7 @@
       start_trigger_numeric_entity:
       - sensor.freezer_plug_power
       start_time_delay_state:
-        hours: 2
+        hours: 3
         minutes: 0
         seconds: 0
       start_below_state: 5
@@ -1565,8 +1565,38 @@
         hours: 0
         minutes: 1
         seconds: 0
-      start_message: Freezer without power for 1.5 hrs
+      start_message: Freezer without power for 3 hrs
       end_message: Freezer power restored
+      end_trigger_state: numeric_state_above
+- id: '1764235200001'
+  alias: Freezer power restored after 3 hr alert
+  description: Sends 'power restored' only after the freezer plug has read under
+    5 W for at least 3 hours (pairs with 'Freezer not powered'). Replaces the sticky
+    alert via the shared 'freezer' tag.
+  triggers:
+  - trigger: numeric_state
+    entity_id: sensor.freezer_plug_power
+    above: 5
+  conditions:
+  - condition: template
+    value_template: '{{ trigger.from_state.state | is_number and (trigger.to_state.last_changed
+      - trigger.from_state.last_changed).total_seconds() >= 3 * 3600 }}'
+  actions:
+  - action: notify.mobile_app_pixel_9_pro_xl
+    data:
+      title: Freezer alert
+      message: Freezer power restored
+      data:
+        tag: freezer
+        priority: high
+  - action: notify.mobile_app_pixel_7a
+    data:
+      title: Freezer alert
+      message: Freezer power restored
+      data:
+        tag: freezer
+        priority: high
+  mode: single
 - id: '1759659994276'
   alias: Entity State Notification - Fridge not powered
   description: ''
@@ -1672,7 +1702,8 @@
       global_conditions: []
 - id: '1764230400001'
   alias: Entity State Notification - Freezer plug offline
-  description: Freezer Zigbee plug unavailable (likely mains power loss) and back online
+  description: Freezer Zigbee plug unavailable (likely mains power loss) and back
+    online
   use_blueprint:
     path: Blackshome/state-notifications-and-actions.yaml
     input:
