@@ -792,6 +792,7 @@
         - sensor.sonos_roam_battery
         - sensor.meter_pro_co2_c0d6_battery
       custom_group_battery_level: 35
+      battery_level: 30
 - id: '1749581961662'
   alias: Hall light on at sunset; night lights after 'Goodnight' till 'Wakeup time'
   description: ''
@@ -1666,6 +1667,43 @@
       end_title: Tapo device alert
       end_message: '{{ states[trigger.entity_id].attributes.friendly_name }} is back
         online'
+      end_notify_data:
+      - high_priority
+      global_conditions: []
+- id: '1764230400001'
+  alias: Entity State Notification - Freezer plug offline
+  description: Freezer Zigbee plug unavailable (likely mains power loss) and back online
+  use_blueprint:
+    path: Blackshome/state-notifications-and-actions.yaml
+    input:
+      start_trigger_state: unavailable
+      start_trigger_state_entity:
+      - switch.freezer_plug
+      start_time_delay_state:
+        hours: 0
+        minutes: 10
+        seconds: 0
+      include_start_notify: enable_start_notify_options
+      start_notify_device:
+      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 1dc9b847cc323922605b2ed8175088b8
+      start_title: Freezer alert!
+      start_message: Freezer plug is offline - possible power cut
+      start_notify_data:
+      - high_priority
+      end_trigger_state: 'on'
+      end_trigger_state_entity:
+      - switch.freezer_plug
+      end_time_delay_state:
+        hours: 0
+        minutes: 0
+        seconds: 30
+      include_end_notify: enable_end_notify_options
+      end_notify_device:
+      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 1dc9b847cc323922605b2ed8175088b8
+      end_title: Freezer alert
+      end_message: Freezer plug is back online
       end_notify_data:
       - high_priority
       global_conditions: []
@@ -3404,8 +3442,8 @@
         %}\n  {% set dev_id = device_id(trv) %}\n  {% if dev_id %}\n    {% set select_entity
         = device_entities(dev_id) | select('search', 'temperature_sensor_select')
         | first | default(none) %}\n    {% if select_entity and is_state(select_entity,
-        'local_temperature') %}\n      {% set ns.found = ns.found + [vt.entity_id] %}\n    {%
-        endif %}\n  {% endif %}\n{% endfor %} {{ ns.found }}"
+        'local_temperature') %}\n      {% set ns.found = ns.found + [vt.entity_id]
+        %}\n    {% endif %}\n  {% endif %}\n{% endfor %} {{ ns.found }}"
   - action: notify.mobile_app_pixel_9_pro_xl
     data:
       title: Radiator Sensor Alert
