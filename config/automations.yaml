@@ -1638,6 +1638,43 @@
         seconds: 0
       start_message: Fridge without power for 1 hr
       end_message: Fridge power restored
+- id: '1764400000001'
+  alias: Fridge power restored after 1 hr alert
+  description: After the fridge plug has read under 5 W for 1 hour (same condition
+    as 'Fridge not powered'), waits for power to rise above 5 W and sends 'power
+    restored'. Ignores recovery from unavailable (network blips). Replaces the sticky
+    alert via the shared 'fridge' tag.
+  triggers:
+  - trigger: numeric_state
+    entity_id: sensor.tapo_pm3_fridge_current_consumption
+    below: 5
+    for:
+      hours: 1
+  actions:
+  - repeat:
+      sequence:
+      - wait_for_trigger:
+        - trigger: numeric_state
+          entity_id: sensor.tapo_pm3_fridge_current_consumption
+          above: 5
+      until:
+      - condition: template
+        value_template: '{{ wait.trigger.from_state.state | is_number }}'
+  - action: notify.mobile_app_pixel_9_pro_xl
+    data:
+      title: Fridge alert
+      message: Fridge power restored
+      data:
+        tag: fridge
+        priority: high
+  - action: notify.mobile_app_pixel_7a
+    data:
+      title: Fridge alert
+      message: Fridge power restored
+      data:
+        tag: fridge
+        priority: high
+  mode: single
 - id: '1759663452894'
   alias: Entity State Notification - Tapo device(s) offline
   description: ''
