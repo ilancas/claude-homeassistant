@@ -1570,8 +1570,8 @@
       end_trigger_state: numeric_state_above
 - id: '1764235200001'
   alias: Freezer power restored after 3 hr alert
-  description: Sends 'power restored' only after the freezer plug has read under
-    5 W for at least 3 hours (pairs with 'Freezer not powered'). Replaces the sticky
+  description: Sends 'power restored' only after the freezer plug has read under 5
+    W for at least 3 hours (pairs with 'Freezer not powered'). Replaces the sticky
     alert via the shared 'freezer' tag.
   triggers:
   - trigger: numeric_state
@@ -1623,7 +1623,7 @@
       end_trigger_numeric_entity:
       - sensor.tapo_pm3_fridge_current_consumption
       end_above_state: 1
-      include_end_notify: enable_end_notify_options
+      include_end_notify: disable_end_notify_options
       end_notify_device:
       - ff859ed65b119ce2a3e073a4cfa3f3cb
       - 1dc9b847cc323922605b2ed8175088b8
