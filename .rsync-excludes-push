@@ -41,3 +41,7 @@ www/
 # All changes should be made via HA UI or API
 # ===========================================
 .storage/
+
+# Zigbee2MQTT runtime state (live on HA, never overwrite)
+zigbee2mqtt/database.db
+zigbee2mqtt/state.json
