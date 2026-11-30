@@ -3340,17 +3340,30 @@
     hardware  is in the wrong mode. If it is, it performs a silent "Force Fix" and
     leaves a log in  your sidebar. If the mode is correct but the temperature has
     changed  significantly, it assumes you want a temporary boost or reduction and
-    sets a  30-minute timer, notifying your mobile device for confirmation.
+    sets a  30-minute timer, notifying your mobile device for confirmation. A valve
+    that has not reported since the thermostat last changed is treated as offline
+    and reported, not nudged.
   triggers:
   - trigger: state
     entity_id: binary_sensor.heating_system_rogue_radiator_alert
     to: 'on'
     id: rogue_detected
+  - trigger: state
+    entity_id: binary_sensor.heating_system_rogue_radiator_alert
+    attribute: rogue_entities
+    for: 00:02:00
+    id: rogue_list_changed
   - trigger: event
     event_type: mobile_app_notification_action
     event_data:
       action: FIX_NOW
     id: force_fix
+  conditions:
+  - condition: template
+    value_template: "{{ trigger.id != 'rogue_list_changed' or\n   (trigger.to_state.state
+      == 'on' and is_state('binary_sensor.heating_system_rogue_radiator_alert', 'on')
+      and\n    (now() - states.binary_sensor.heating_system_rogue_radiator_alert.last_changed).total_seconds()
+      > 10) }}"
   actions:
   - if:
     - condition: trigger
@@ -3412,6 +3425,11 @@
           baseline_temp: '{% set p_key = return_preset + ''_temp'' %}  {{ presets.get(p_key)
             | float(19) }}'
           temp_diff: '{{ (trv_temp - baseline_temp) | round(1) }}'
+          valve_offline: "{% set changed = as_timestamp((state_attr(vt_entity, 'specific_states')
+            or {}).get('last_change_time_from_vtherm'), 0) %}\n{{ states[trv_entity]
+            is not none and changed > as_timestamp(states[trv_entity].last_updated)
+            and\n   (trv_temp - state_attr(vt_entity, 'regulated_target_temperature')
+            | float(trv_temp)) | abs > 0.4 }}"
           is_mode_error: "{{ states(trv_entity) == 'auto' or \n   states(trv_entity)
             not in ['heat', 'off'] or\n   (state_attr(vt_entity, 'preset_mode') in
             ['none', none] and (temp_diff | abs) < 0.5) }}"
@@ -3421,6 +3439,24 @@
             'boost' }}\n{% else %}\n  {{ ladder[current_idx - 1] if current_idx >
             0 else 'eco' }}\n{% endif %}"
       - choose:
+        - conditions:
+          - condition: template
+            value_template: '{{ valve_offline }}'
+          sequence:
+          - action: notify.mobile_app_pixel_9_pro_xl
+            data:
+              title: 'Radiator valve offline: {{ friendly_room }}'
+              message: The valve has not responded since the last thermostat change.
+                Not nudged. Check its Zigbee connection and batteries.
+              data:
+                tag: valve_offline_{{ vt_entity }}
+          - action: persistent_notification.create
+            data:
+              title: 'Radiator valve offline: {{ friendly_room }}'
+              message: 'Time: {{ now().strftime(''%H:%M:%S'') }} – No response since
+                the last thermostat change. Check the valve and any nearby Zigbee router
+                plug.'
+              notification_id: valve_offline_{{ vt_entity }}
         - conditions:
           - condition: template
             value_template: '{{ is_mode_error }}'
