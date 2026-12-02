@@ -1146,7 +1146,7 @@
       start_appliance_power: 2
       end_appliance_power: 1
       end_notify_device:
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       - 1dc9b847cc323922605b2ed8175088b8
       end_message: The washing machine has finished!
       include_end_notify: enable_end_notify_options
@@ -1204,7 +1204,7 @@
         minutes: 15
         seconds: 0
       watchdog_notify_device:
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       include_custom_actions:
       - enable_end_custom_actions
       - enable_start_custom_actions
@@ -1602,7 +1602,7 @@
       start_below_state: 5
       include_start_notify: enable_start_notify_options
       start_notify_device:
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       - 1dc9b847cc323922605b2ed8175088b8
       start_title: Freezer alert!
       start_notify_tag: freezer
@@ -1614,7 +1614,7 @@
       end_above_state: 5
       include_end_notify: disable_end_notify_options
       end_notify_device:
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       - 1dc9b847cc323922605b2ed8175088b8
       end_title: Freezer alert!
       end_notify_data:
@@ -1672,7 +1672,7 @@
       start_below_state: 5
       include_start_notify: enable_start_notify_options
       start_notify_device:
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       - 1dc9b847cc323922605b2ed8175088b8
       start_title: Fridge alert!
       start_notify_tag: fridge
@@ -1684,7 +1684,7 @@
       end_above_state: 1
       include_end_notify: disable_end_notify_options
       end_notify_device:
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       - 1dc9b847cc323922605b2ed8175088b8
       end_title: Fridge alert!
       end_notify_data:
@@ -1812,7 +1812,7 @@
         seconds: 0
       include_start_notify: enable_start_notify_options
       start_notify_device:
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       - 1dc9b847cc323922605b2ed8175088b8
       start_title: Freezer alert!
       start_message: Freezer plug is offline - possible power cut
@@ -1827,7 +1827,7 @@
         seconds: 30
       include_end_notify: enable_end_notify_options
       end_notify_device:
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       - 1dc9b847cc323922605b2ed8175088b8
       end_title: Freezer alert
       end_message: Freezer plug is back online
@@ -1850,7 +1850,7 @@
       include_start_notify: enable_start_notify_options
       start_notify_device:
       - 1dc9b847cc323922605b2ed8175088b8
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       start_title: 'Garage door alert:'
       start_message: door is still open!
       start_notify_tag: garage-door
@@ -1896,7 +1896,7 @@
       include_start_notify: enable_start_notify_options
       start_notify_device:
       - 1dc9b847cc323922605b2ed8175088b8
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       start_title: 'Alert! '
       start_message: There is a water leak in the Utility Room!
       start_notify_tag: utility-water-leak
@@ -1953,7 +1953,7 @@
       include_start_notify: enable_start_notify_options
       start_notify_device:
       - 1dc9b847cc323922605b2ed8175088b8
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       start_message: Garage door is now open
       start_notify_data:
       - high_priority
@@ -1973,7 +1973,7 @@
       include_end_notify: enable_end_notify_options
       end_notify_device:
       - 1dc9b847cc323922605b2ed8175088b8
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       end_title: 'Alert! '
       end_message: The garage door is now closed
       end_notify_data:
@@ -2504,7 +2504,7 @@
       trigger_state: 'on'
       include_notify: enable_mobile_app_notify
       notify_device:
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       - 1dc9b847cc323922605b2ed8175088b8
       notify_title: Dehumidifier
       notify_message: Water tank is full
@@ -2645,7 +2645,7 @@
         minutes: 5
         seconds: 0
       watchdog_notify_device:
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       - 1dc9b847cc323922605b2ed8175088b8
       start_time_delay: 0
       running_dead_zone: 0
@@ -2853,7 +2853,7 @@
       include_start_notify: enable_start_notify_options
       start_notify_device:
       - 1dc9b847cc323922605b2ed8175088b8
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       start_title: 'Alert! '
       start_message: There is a water leak under the Kitchen sink!
       start_notify_tag: utility-water-leak
@@ -3774,7 +3774,7 @@
       power_sensor: sensor.tapo_pm14_dishwasher_current_consumption
       end_notify_device:
       - 1dc9b847cc323922605b2ed8175088b8
-      - ff859ed65b119ce2a3e073a4cfa3f3cb
+      - 20313e2dc0648062783209b2f6341aec
       end_message_title: Dishwasher
       end_message: The dishwasher has finished
       include_power_tracking: enable_power_tracking
