@@ -505,11 +505,37 @@
       minutes: 30
       seconds: 0
     above: 57
+  - trigger: state
+    entity_id: input_boolean.night_lights_mode
+    to: 'off'
+    id: wake
   conditions:
   - condition: state
     entity_id: input_select.season
     state: Winter
     enabled: true
+  - alias: Daytime (Night Lights mode off) or on holiday
+    condition: or
+    conditions:
+    - condition: state
+      entity_id: input_boolean.night_lights_mode
+      state: 'off'
+    - condition: state
+      entity_id: input_boolean.holiday_mode
+      state: 'on'
+  - alias: At wake time, only if humidity is already above 57%
+    condition: or
+    conditions:
+    - condition: not
+      conditions:
+      - condition: trigger
+        id: wake
+    - condition: numeric_state
+      entity_id: sensor.snug_sensor_humidity
+      above: 57
+    - condition: numeric_state
+      entity_id: sensor.meter_pro_co2_c0d6_humidity
+      above: 57
   actions:
   - action: switch.turn_on
     metadata: {}
@@ -550,7 +576,21 @@
       minutes: 0
       seconds: 0
     below: 55
-  conditions: []
+  - trigger: state
+    entity_id: input_boolean.night_lights_mode
+    to: 'on'
+    id: goodnight
+  conditions:
+  - alias: At Goodnight, only if not on holiday
+    condition: or
+    conditions:
+    - condition: not
+      conditions:
+      - condition: trigger
+        id: goodnight
+    - condition: state
+      entity_id: input_boolean.holiday_mode
+      state: 'off'
   actions:
   - type: turn_off
     device_id: 76d7978d8d29c87fc982b0ada8eb6a01
