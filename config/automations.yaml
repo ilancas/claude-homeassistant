@@ -56,6 +56,12 @@
     entity_id: input_boolean.holiday_mode
     state:
     - 'off'
+  - alias: Not during an Octopus Power Down session
+    condition: not
+    conditions:
+    - condition: state
+      entity_id: calendar.octopus_energy_a_f2487b2b_octoplus_power_down
+      state: 'on'
   actions:
   - type: turn_on
     device_id: dd0f4495583d90b48ab9e14f7fc374c3
@@ -509,11 +515,22 @@
     entity_id: input_boolean.night_lights_mode
     to: 'off'
     id: wake
+  - trigger: state
+    entity_id: calendar.octopus_energy_a_f2487b2b_octoplus_power_down
+    from: 'on'
+    to: 'off'
+    id: power_down_end
   conditions:
   - condition: state
     entity_id: input_select.season
     state: Winter
     enabled: true
+  - alias: Not during an Octopus Power Down session
+    condition: not
+    conditions:
+    - condition: state
+      entity_id: calendar.octopus_energy_a_f2487b2b_octoplus_power_down
+      state: 'on'
   - alias: Daytime (Night Lights mode off) or on holiday
     condition: or
     conditions:
@@ -523,13 +540,15 @@
     - condition: state
       entity_id: input_boolean.holiday_mode
       state: 'on'
-  - alias: At wake time, only if humidity is already above 57%
+  - alias: At wake time or Power Down end, only if humidity is already above 57%
     condition: or
     conditions:
     - condition: not
       conditions:
       - condition: trigger
-        id: wake
+        id:
+        - wake
+        - power_down_end
     - condition: numeric_state
       entity_id: sensor.snug_sensor_humidity
       above: 57
@@ -4172,4 +4191,69 @@
     - action: media_player.media_pause
       target:
         entity_id: media_player.sonos_lounge
+  mode: single
+- id: '1764700000001'
+  alias: Octopus Power Down - plugs off, then restore
+  description: During a joined Octopus Power Down session, turns off the listed
+    plugs and the dehumidifier and shuts down the Synology. Restores when the session
+    ends, or after 60 min regardless (fail-safe). After an HA restart, restores if
+    the fridge or freezer plug was left off.
+  triggers:
+  - trigger: state
+    entity_id: calendar.octopus_energy_a_f2487b2b_octoplus_power_down
+    from: 'off'
+    to: 'on'
+    id: session_start
+  - trigger: homeassistant
+    event: start
+    id: ha_start
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: session_start
+      sequence:
+      - action: switch.turn_off
+        target:
+          entity_id:
+          - switch.tuya_pm10_sonos_1_socket_1
+          - switch.snug_power_plug
+          - switch.sonos_5
+          - switch.tapo_pm13_kitchen_echo
+          - switch.tapo_pm4_firecube3
+          - switch.tapo_pm1_lounge_tv
+          - switch.study_peripherals_plug
+          - switch.tapo_pm3_fridge
+          - switch.freezer_plug
+          - switch.tapo_pm11_dehumidifier
+        continue_on_error: true
+      - action: script.ds418play_shutdown
+        continue_on_error: true
+      - wait_for_trigger:
+        - trigger: state
+          entity_id: calendar.octopus_energy_a_f2487b2b_octoplus_power_down
+          to: 'off'
+        timeout:
+          minutes: 60
+        continue_on_timeout: true
+      - action: script.power_down_restore
+    - conditions:
+      - condition: trigger
+        id: ha_start
+      sequence:
+      - wait_template: "{{ states('switch.tapo_pm3_fridge') in ['on', 'off'] and states('switch.freezer_plug')
+          in ['on', 'off'] }}"
+        timeout:
+          minutes: 10
+        continue_on_timeout: true
+      - alias: Fridge or freezer plug not on (off, or still unavailable after 10 min)
+        condition: template
+        value_template: "{{ not (is_state('switch.tapo_pm3_fridge', 'on') and is_state('switch.freezer_plug',
+          'on')) }}"
+      - wait_template: "{{ not is_state('calendar.octopus_energy_a_f2487b2b_octoplus_power_down', 'on') }}"
+        timeout:
+          minutes: 60
+        continue_on_timeout: true
+      - action: script.power_down_restore
   mode: single

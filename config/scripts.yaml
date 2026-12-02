@@ -771,3 +771,88 @@ dining_corner_lamp_afternoon_tea:
       - 249
       - 238
       - 212
+power_down_restore:
+  alias: Power Down - restore plugs and Synology
+  description: Turns the Octopus Power Down plugs back on, retries and reports any
+    still off, then wakes the Synology and reports if it does not come back.
+  mode: single
+  variables:
+    plugs:
+    - switch.tuya_pm10_sonos_1_socket_1
+    - switch.snug_power_plug
+    - switch.sonos_5
+    - switch.tapo_pm13_kitchen_echo
+    - switch.tapo_pm4_firecube3
+    - switch.tapo_pm1_lounge_tv
+    - switch.study_peripherals_plug
+    - switch.tapo_pm3_fridge
+    - switch.freezer_plug
+  sequence:
+  - action: switch.turn_on
+    target:
+      entity_id: '{{ plugs }}'
+    continue_on_error: true
+  - action: wake_on_lan.send_magic_packet
+    data:
+      mac: "00:11:32:7b:c0:79"
+    continue_on_error: true
+  - alias: Directed broadcast to the NAS subnet (HA is on a different subnet)
+    action: wake_on_lan.send_magic_packet
+    data:
+      mac: "00:11:32:7b:c0:79"
+      broadcast_address: 192.168.1.255
+    continue_on_error: true
+  - delay:
+      minutes: 1
+  - variables:
+      retry: '{{ plugs | reject(''is_state'', ''on'') | list }}'
+  - if:
+    - condition: template
+      value_template: '{{ retry | count > 0 }}'
+    then:
+    - action: switch.turn_on
+      target:
+        entity_id: '{{ retry }}'
+      continue_on_error: true
+    - delay:
+        seconds: 30
+  - variables:
+      still_off: '{{ plugs | reject(''is_state'', ''on'') | map(''state_attr'', ''friendly_name'')
+        | list }}'
+  - if:
+    - condition: template
+      value_template: '{{ still_off | count > 0 }}'
+    then:
+    - action: notify.mobile_app_pixel_9_pro_xl
+      data:
+        title: Power Down restore
+        message: 'Still off after Power Down: {{ still_off | join('', '') }}'
+        data:
+          priority: high
+      continue_on_error: true
+    - action: notify.mobile_app_pixel_7a
+      data:
+        title: Power Down restore
+        message: 'Still off after Power Down: {{ still_off | join('', '') }}'
+        data:
+          priority: high
+      continue_on_error: true
+  - wait_template: '{{ not is_state(''update.ds418play_dsm_update'', ''unavailable'') }}'
+    timeout:
+      minutes: 20
+    continue_on_timeout: true
+  - if:
+    - condition: template
+      value_template: '{{ not wait.completed }}'
+    then:
+    - action: notify.mobile_app_pixel_9_pro_xl
+      data:
+        title: Power Down restore
+        message: Synology has not come back online 20 min after Wake-on-LAN
+      continue_on_error: true
+    - action: notify.mobile_app_pixel_7a
+      data:
+        title: Power Down restore
+        message: Synology has not come back online 20 min after Wake-on-LAN
+      continue_on_error: true
+
