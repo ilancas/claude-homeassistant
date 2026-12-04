@@ -4252,3 +4252,37 @@
         continue_on_timeout: true
       - action: script.power_down_restore
   mode: single
+- id: '1764870000001'
+  alias: Christmas tree on at sunset, off at Bedtime
+  description: Turns the Christmas tree plug on at sunset and off when the Bedtime
+    script runs, or at Goodnight (Night Lights mode on) as a fallback.
+  triggers:
+  - trigger: sun
+    event: sunset
+    id: sunset
+  - trigger: state
+    entity_id: script.bedtime
+    to: 'on'
+    id: bedtime
+  - trigger: state
+    entity_id: input_boolean.night_lights_mode
+    to: 'on'
+    id: bedtime
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: sunset
+      sequence:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.christmas_tree
+    - conditions:
+      - condition: trigger
+        id: bedtime
+      sequence:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.christmas_tree
+  mode: single
