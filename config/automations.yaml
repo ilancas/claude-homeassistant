@@ -435,11 +435,6 @@
       data: {}
       target:
         entity_id: switch.bedroom_fan_plug
-    - action: humidifier.turn_on
-      metadata: {}
-      data: {}
-      target:
-        entity_id: humidifier.arete_r_two_12l_dehumidifier_air_purifier
   mode: single
 - id: '1745258190805'
   alias: Heating - when switch changes state, activate/deactivate system
