@@ -1662,7 +1662,7 @@
       - sensor.tapo_pm3_fridge_current_consumption
       start_time_delay_state:
         hours: 1
-        minutes: 0
+        minutes: 30
         seconds: 0
       start_below_state: 5
       include_start_notify: enable_start_notify_options
@@ -1690,11 +1690,11 @@
         hours: 0
         minutes: 1
         seconds: 0
-      start_message: Fridge without power for 1 hr
+      start_message: Fridge without power for 90 min
       end_message: Fridge power restored
 - id: '1764400000001'
-  alias: Fridge power restored after 1 hr alert
-  description: After the fridge plug has read under 5 W for 1 hour (same condition
+  alias: Fridge power restored after 90 min alert
+  description: After the fridge plug has read under 5 W for 90 min (same condition
     as 'Fridge not powered'), waits for power to rise above 5 W and sends 'power
     restored'. Ignores recovery from unavailable (network blips). Replaces the sticky
     alert via the shared 'fridge' tag.
@@ -1704,6 +1704,7 @@
     below: 5
     for:
       hours: 1
+      minutes: 30
   actions:
   - repeat:
       sequence:
